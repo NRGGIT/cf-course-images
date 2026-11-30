@@ -1,0 +1,45 @@
+name: Publish Grants starter images
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-grants.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: grants-backend-83abbcee11fdb98000c17b2a70ee705911ce6320
+            digest: sha256:eabac3dd23e04837dea462e0b0453e18495fea396976d9603e2bc0185b0a5a72
+          - tag: grants-frontend-83abbcee11fdb98000c17b2a70ee705911ce6320
+            digest: sha256:955a2664e29f0315ea63efc533dbc09d75e740fceb8d9c141265f31dc7bb0b91
+    env:
+      IMAGE_TAG: ${{ matrix.tag }}
+      SOURCE_DIGEST: ${{ matrix.digest }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Install Skopeo
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+      - name: Copy the verified image
+        run: |
+          set -eu
+          archive="$IMAGE_TAG.oci.tar"
+          gh release download registry-transfer --repo "$GITHUB_REPOSITORY" --pattern "$archive"
+          digest=$(skopeo inspect --raw "oci-archive:$archive" | sha256sum | awk '{print $1}')
+          test "sha256:$digest" = "$SOURCE_DIGEST"
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          skopeo copy --preserve-digests "oci-archive:$archive" \
+            "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG"
