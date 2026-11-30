@@ -4,14 +4,14 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
   packages: write
 jobs:
   mirror:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      SOURCE_IMAGE: gitlab.constr.dev:5005/roman.novikov/cf-course-images@sha256:d2ea3d183f681184b730293e9916cae310470afeb68b62713786aa0c48a14533
+      SOURCE_DIGEST: sha256:d2ea3d183f681184b730293e9916cae310470afeb68b62713786aa0c48a14533
       IMAGE_TAG: backend-95e0b888e78656470ccdc32390166e66d7c017e9
     steps:
       - name: Install Skopeo
@@ -22,9 +22,12 @@ jobs:
           fi
       - name: Copy the verified image
         env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
-          printf '%s' "$GHCR_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          gh release download registry-transfer --repo "$GITHUB_REPOSITORY" --pattern board-server.oci.tar
+          digest=$(skopeo inspect --raw "oci-archive:board-server.oci.tar" | sha256sum | awk '{print $1}')
+          test "sha256:$digest" = "$SOURCE_DIGEST"
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
           destination="ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG"
-          skopeo copy --preserve-digests "docker://$SOURCE_IMAGE" "docker://$destination"
+          skopeo copy --preserve-digests "oci-archive:board-server.oci.tar" "docker://$destination"
