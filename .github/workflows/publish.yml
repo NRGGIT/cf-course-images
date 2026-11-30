@@ -1,0 +1,30 @@
+name: Publish backend image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_IMAGE: gitlab.constr.dev:5005/roman.novikov/cf-course-images@sha256:d2ea3d183f681184b730293e9916cae310470afeb68b62713786aa0c48a14533
+      IMAGE_TAG: backend-95e0b888e78656470ccdc32390166e66d7c017e9
+    steps:
+      - name: Install Skopeo
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+      - name: Copy the verified image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          printf '%s' "$GHCR_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          destination="ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG"
+          skopeo copy --preserve-digests "docker://$SOURCE_IMAGE" "docker://$destination"
