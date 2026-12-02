@@ -1,0 +1,53 @@
+[workspace]
+resolver = "3"
+members = ["apps/grants-server", "crates/opportunities", "crates/opportunities-sdk", "crates/grants"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+version = "0.1.0"
+publish = false
+
+[profile.dev]
+debug = 0
+[profile.release]
+debug = false
+codegen-units = 16
+lto = false
+strip = true
+
+[workspace.dependencies]
+# ---- gears-rust crates from crates.io, exact versions (the same ones the lock had at gears-rust rev 1a6998b8; the git repo needs a login) ----
+toolkit = { package = "cf-gears-toolkit", version = "=0.11.0" }
+toolkit-macros = { package = "cf-gears-toolkit-macros", version = "=0.7.0" }
+toolkit-db = { package = "cf-gears-toolkit-db", version = "=0.17.0", features = ["sqlite"] }
+toolkit-db-macros = { package = "cf-gears-toolkit-db-macros", version = "=0.7.0" }
+toolkit-canonical-errors = { package = "cf-gears-toolkit-canonical-errors", version = "=0.10.0" }
+toolkit-security = { package = "cf-gears-toolkit-security", version = "=0.12.0" }
+authz-resolver-sdk = { package = "cf-gears-authz-resolver-sdk", version = "=0.6.0" }
+# ready system gears linked into the host binary
+api-gateway = { package = "cf-gears-api-gateway", version = "=0.6.0" }
+grpc-hub = { package = "cf-gears-grpc-hub", version = "=0.4.0" }
+types-registry = { package = "cf-gears-types-registry", version = "=0.5.0" }
+authn-resolver = { package = "cf-gears-authn-resolver", version = "=0.2.38" }
+static-authn-plugin = { package = "cf-gears-static-authn-plugin", version = "=0.3.19" }
+authz-resolver = { package = "cf-gears-authz-resolver", version = "=0.3.0" }
+static-authz-plugin = { package = "cf-gears-static-authz-plugin", version = "=0.1.39" }
+tenant-resolver = { package = "cf-gears-tenant-resolver", version = "=0.1.42" }
+single-tenant-tr-plugin = { package = "cf-gears-single-tenant-tr-plugin", version = "=0.1.41" }
+
+# ---- third party (versions aligned with gears-rust) ----
+anyhow = "1.0"
+async-trait = "0.1"
+axum = "0.8"
+chrono = "0.4"
+clap = { version = "4.5", features = ["derive"] }
+http = "1.3"
+inventory = "0.3"
+sea-orm = { version = "2.0", default-features = false, features = ["macros", "with-uuid"] }
+sea-orm-migration = { version = "2.0", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.54", features = ["full"] }
+tracing = "0.1"
+utoipa = { version = "5.5", features = ["uuid"] }
+uuid = { version = "1.23.3", features = ["serde", "v4"] }

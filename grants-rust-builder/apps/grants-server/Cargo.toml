@@ -1,0 +1,29 @@
+[package]
+name = "grants-server"
+description = "Constructor Grants host binary: the Gears runtime + ready system gears + domain gears"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "grants-server"
+
+[dependencies]
+toolkit = { workspace = true, features = ["bootstrap"] }
+# ready gears (gears-rust)
+api-gateway = { workspace = true }
+grpc-hub = { workspace = true }
+types-registry = { workspace = true }
+authn-resolver = { workspace = true }
+static-authn-plugin = { workspace = true }
+authz-resolver = { workspace = true }
+static-authz-plugin = { workspace = true }
+tenant-resolver = { workspace = true }
+single-tenant-tr-plugin = { workspace = true }
+# Domain gears
+opportunities = { path = "../../crates/opportunities" }
+grants = { path = "../../crates/grants" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tokio = { workspace = true }

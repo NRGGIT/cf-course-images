@@ -1,0 +1,13 @@
+[package]
+name = "opportunities-sdk"
+description = "Typed contract for reading funding calls"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait = { workspace = true }
+toolkit-canonical-errors = { workspace = true }
+toolkit-security = { workspace = true }
+uuid = { workspace = true }
