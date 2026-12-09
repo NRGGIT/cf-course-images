@@ -1,0 +1,49 @@
+name: Publish Dev Ex images
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-devex.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Dev Ex Agent Space runtime (linux/amd64). Tag suffix = git tree sha of devex/agent-space.
+          - tag: devex-agent-space-513c2cca689381548bd06a64b668ceb77e1a6590
+            digest: sha256:3ec6f2fb1d962b4bc639b8c582e35d43f1f23000809d4fe99f4f892307a4184c
+    env:
+      IMAGE_TAG: ${{ matrix.tag }}
+      SOURCE_DIGEST: ${{ matrix.digest }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Install Skopeo
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+      - name: Copy the verified image
+        run: |
+          set -eu
+          archive="$IMAGE_TAG.oci.tar"
+          gh release download registry-transfer --repo "$GITHUB_REPOSITORY" --pattern "$archive"
+          digest=$(skopeo inspect --raw "oci-archive:$archive" | sha256sum | awk '{print $1}')
+          test "sha256:$digest" = "$SOURCE_DIGEST"
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          skopeo copy --preserve-digests "oci-archive:$archive" \
+            "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG"
+      - name: Check the published digest
+        run: |
+          set -eu
+          published=$(skopeo inspect --raw "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG" | sha256sum | awk '{print $1}')
+          test "sha256:$published" = "$SOURCE_DIGEST"
