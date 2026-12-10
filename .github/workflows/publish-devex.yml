@@ -24,6 +24,9 @@ jobs:
           # Catalogue + release owner gate (night-R). Tag suffix = devex commit sha; one layer on the row above.
           - tag: devex-agent-space-f55af88a5545e8895815bd917728e50123fce3e2
             digest: sha256:e8af112152bbb6a7dbc89512fe06b97b1285b266a33e9d9431567acda5ddf82f
+          # App check, app log and the builder's devex command (night-L). Tag suffix = devex commit sha; one layer on the row above.
+          - tag: devex-agent-space-c034de5e0f500c56d4f4a18dc492820c52f3996d
+            digest: sha256:aca1da512da15197c21205306944d5c5fb36e742c6ecde6d5e1f950ed426a335
     env:
       IMAGE_TAG: ${{ matrix.tag }}
       SOURCE_DIGEST: ${{ matrix.digest }}
@@ -50,3 +53,4 @@ jobs:
           set -eu
           published=$(skopeo inspect --raw "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG" | sha256sum | awk '{print $1}')
           test "sha256:$published" = "$SOURCE_DIGEST"
+
