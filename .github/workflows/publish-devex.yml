@@ -21,6 +21,9 @@ jobs:
           # Dev Ex Agent Space runtime (linux/amd64). Tag suffix = git tree sha of devex/agent-space.
           - tag: devex-agent-space-513c2cca689381548bd06a64b668ceb77e1a6590
             digest: sha256:3ec6f2fb1d962b4bc639b8c582e35d43f1f23000809d4fe99f4f892307a4184c
+          # Catalogue + release owner gate (night-R). Tag suffix = devex commit sha; one layer on the row above.
+          - tag: devex-agent-space-f55af88a5545e8895815bd917728e50123fce3e2
+            digest: sha256:e8af112152bbb6a7dbc89512fe06b97b1285b266a33e9d9431567acda5ddf82f
     env:
       IMAGE_TAG: ${{ matrix.tag }}
       SOURCE_DIGEST: ${{ matrix.digest }}
