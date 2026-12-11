@@ -39,6 +39,9 @@ jobs:
           # Builder rule: an error replaces the loading line (night-LF2, layer by night-L6). Tag suffix = devex commit sha; one layer on the row above.
           - tag: devex-agent-space-a780d130006241ec7dbd1955a4878d44dc6c216a
             digest: sha256:b8feed47bcfbf8b579fb68ecb343893f0a9e336fd4d50c04241afe3f6329feb8
+          # Integration proxy: same-site redirects, keyless services, query kept as sent (night-LF3, layer by night-L7). Tag suffix = devex commit sha; one layer on the row above.
+          - tag: devex-agent-space-7af99af23c18986ecf949dee447641378ee7ce40
+            digest: sha256:7e9e23b18ca44ac5ebf9b58918e237f300e724705e5d17c18179197c33b20257
     env:
       IMAGE_TAG: ${{ matrix.tag }}
       SOURCE_DIGEST: ${{ matrix.digest }}
@@ -65,6 +68,7 @@ jobs:
           set -eu
           published=$(skopeo inspect --raw "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG" | sha256sum | awk '{print $1}')
           test "sha256:$published" = "$SOURCE_DIGEST"
+
 
 
 
