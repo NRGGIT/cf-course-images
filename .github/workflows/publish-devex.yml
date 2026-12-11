@@ -45,6 +45,9 @@ jobs:
           # devex get reads the files being edited; devex check counted and capped per turn (night-LF4, layer by night-L8). Tag suffix = devex commit sha; one layer on the row above.
           - tag: devex-agent-space-34a48da584d600f0abef5b5c4e299bb1b57cb9df
             digest: sha256:7dacb5908a4de5b67387cc984a0bb94b822f6c2c604526d34d62c88a11f72224
+          # Builder rules 1, 3, 8 and the devex help text (night-LF5, layer by night-L9). Tag suffix = devex commit sha; one layer on the row above.
+          - tag: devex-agent-space-e4d73ea78598bc04bcff31eb916128933cff8968
+            digest: sha256:66778783e69f7b5fec09ad9a559f029a81d0241fad9b23c51df3a4e628fe49b5
     env:
       IMAGE_TAG: ${{ matrix.tag }}
       SOURCE_DIGEST: ${{ matrix.digest }}
@@ -71,6 +74,7 @@ jobs:
           set -eu
           published=$(skopeo inspect --raw "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG" | sha256sum | awk '{print $1}')
           test "sha256:$published" = "$SOURCE_DIGEST"
+
 
 
 
