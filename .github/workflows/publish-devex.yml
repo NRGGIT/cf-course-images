@@ -42,6 +42,9 @@ jobs:
           # Integration proxy: same-site redirects, keyless services, query kept as sent (night-LF3, layer by night-L7). Tag suffix = devex commit sha; one layer on the row above.
           - tag: devex-agent-space-7af99af23c18986ecf949dee447641378ee7ce40
             digest: sha256:7e9e23b18ca44ac5ebf9b58918e237f300e724705e5d17c18179197c33b20257
+          # devex get reads the files being edited; devex check counted and capped per turn (night-LF4, layer by night-L8). Tag suffix = devex commit sha; one layer on the row above.
+          - tag: devex-agent-space-34a48da584d600f0abef5b5c4e299bb1b57cb9df
+            digest: sha256:7dacb5908a4de5b67387cc984a0bb94b822f6c2c604526d34d62c88a11f72224
     env:
       IMAGE_TAG: ${{ matrix.tag }}
       SOURCE_DIGEST: ${{ matrix.digest }}
@@ -68,6 +71,7 @@ jobs:
           set -eu
           published=$(skopeo inspect --raw "docker://ghcr.io/${GITHUB_REPOSITORY,,}:$IMAGE_TAG" | sha256sum | awk '{print $1}')
           test "sha256:$published" = "$SOURCE_DIGEST"
+
 
 
 
